@@ -6585,6 +6585,15 @@ function Library:CreateWindow(config)
             tab.Title.TextColor3 = active and Theme.Text or Theme.Muted
             tab.Stroke.Transparency = 1
             tab.Glow.Target = 0
+            tab.Glow.Level = 0
+
+            for _, child in ipairs(tab.Button:GetChildren()) do
+                if child:IsA("UIGradient") then
+                    child.Enabled = false
+                elseif child:IsA("Frame") and child ~= tab.Icon then
+                    child.Visible = false
+                end
+            end
         end
     end
 
@@ -6668,6 +6677,14 @@ function Library:CreateWindow(config)
         content.Size = UDim2.new(1, -28, 1, -28)
 
         restyleSidebarTabs()
+
+        task.spawn(function()
+            for _ = 1, 40 do
+                if not sidebarMode then return end
+                restyleSidebarTabs()
+                task.wait(0.05)
+            end
+        end)
     end
 
     applyStyle("Sidebar")
