@@ -74,8 +74,8 @@ Library._Storage = {
     Delete = deleteJSON,
 }
 
-local layoutEdges = { ["Bottom bar"] = "Bottom", ["Top bar"] = "Top", ["Left bar"] = "Left", ["Right bar"] = "Right" }
-local layoutStyles = { "Bottom bar", "Top bar", "Left bar", "Right bar" }
+local layoutEdges = { ["Bottom bar"] = "Bottom", ["Top bar"] = "Top", ["Left bar"] = "Left", ["Right bar"] = "Right", ["Sidebar"] = "Left" }
+local layoutStyles = { "Sidebar", "Bottom bar", "Top bar", "Left bar", "Right bar" }
 local dpiScales = { "50%", "75%", "100%", "125%", "150%", "175%", "200%" }
 
 local keyCodes = {}
@@ -648,6 +648,9 @@ function Library:CreateWindow(config)
     glassSurface(root, 0.12)
 
     local layoutStyle = "Bottom bar"
+    local sidebarMode = false
+    local restyleSidebarTabs = function() end
+    local applySidebarLayout
     local searchStyle = "Bar"
     local dockEdge = "Bottom"
     local searchFieldWidth = 200
@@ -4930,6 +4933,7 @@ function Library:CreateWindow(config)
             tween(tab.Icon, { ImageTransparency = (active or strip) and 0 or 0.4 }, 0.16)
             tween(tab.Title, { TextColor3 = active and "Text" or "Muted" }, 0.16)
         end
+        if sidebarMode then restyleSidebarTabs() end
         if restyle then return end
         activeTab = target
         target.Fade = tween(target.Page, { GroupTransparency = 0, Position = UDim2.fromOffset(0, 0) }, 0.3)
@@ -5889,6 +5893,7 @@ function Library:CreateWindow(config)
         renderDock()
     end
     refreshDockLayout = function()
+        if sidebarMode then return end
         local strip = dockEdge == "Top"
         local tabSize = strip and 40 or 44
         local iconPad = strip and 10 or 11
@@ -5970,7 +5975,11 @@ function Library:CreateWindow(config)
         if dockEdge == "Top" then refreshDockLayout() end
     end)
     local function setLayoutStyle(value)
-        assert(layoutEdges[value], "Layout must be Bottom bar, Top bar, Left bar or Right bar")
+        assert(layoutEdges[value], "Layout must be Sidebar, Bottom bar, Top bar, Left bar or Right bar")
+        if value == "Sidebar" then
+            applySidebarLayout()
+            return
+        end
         layoutStyle, dockEdge = value, layoutEdges[value]
         expanded = false
         finishUIVisibility()
@@ -6561,6 +6570,83 @@ function Library:CreateWindow(config)
     title.TextTruncate = Enum.TextTruncate.AtEnd
     title.Visible = false
 
+    restyleSidebarTabs = function()
+        for _, tab in ipairs(tabs) do
+            local active = tab == activeTab
+            tab.Button.Size = UDim2.fromOffset(152, 28)
+            tab.Button.AnchorPoint = Vector2.zero
+            tab.Button.Position = UDim2.fromOffset(0, 0)
+            tab.Button.BackgroundTransparency = 1
+            tab.Icon.Position = UDim2.fromOffset(8, 7)
+            tab.Icon.Size = UDim2.fromOffset(14, 14)
+            tab.Icon.ImageTransparency = active and 0 or 0.45
+            tab.Title.Visible = true
+            tab.Title.Position = UDim2.fromOffset(30, 0)
+            tab.Title.Size = UDim2.new(1, -38, 1, 0)
+            tab.Title.TextColor3 = active and Theme.Text or Theme.Muted
+            tab.Stroke.Transparency = 1
+            tab.Glow.Target = 0
+        end
+    end
+
+    applySidebarLayout = function()
+        sidebarMode = true
+        layoutStyle, dockEdge = "Sidebar", "Left"
+
+        dockHost.Visible = false
+        dockHost.Active = false
+        if dockReveal then dockReveal.Visible = false end
+        if dockSearch then dockSearch.Visible = false end
+
+        header.Parent = root
+        header.Position = UDim2.fromOffset(0, 0)
+        header.Size = UDim2.new(0, 176, 0, 54)
+        header.ZIndex = 4
+
+        logo.Parent = header
+        logo.AnchorPoint = Vector2.new(0, 0.5)
+        logo.Position = UDim2.new(0, 14, 0.5, 0)
+        logo.Size = UDim2.fromOffset(18, 18)
+
+        title.Visible = true
+        title.Position = UDim2.fromOffset(40, 0)
+        title.Size = UDim2.new(0, 122, 1, 0)
+
+        sidebar.Parent = root
+        sidebar.Position = UDim2.fromOffset(0, 54)
+        sidebar.Size = UDim2.new(0, 176, 1, -54)
+        sidebar.BackgroundTransparency = 1
+        sidebar.Visible = true
+        sidebar.ZIndex = 2
+
+        searchField.Parent = sidebar
+        searchField.Position = UDim2.fromOffset(12, 2)
+        searchField.Size = UDim2.fromOffset(152, 24)
+
+        globalSearch.Position = UDim2.fromOffset(34, 0)
+        globalSearch.Size = UDim2.new(1, -40, 1, 0)
+        globalSearch.PlaceholderText = "Search..."
+
+        navigationGroup.Position = UDim2.fromOffset(12, 34)
+        navigationGroup.Size = UDim2.new(0, 152, 1, -42)
+        navigationLayout.FillDirection = Enum.FillDirection.Vertical
+        navigationLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+        navigationLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+        navigationLayout.Padding = UDim.new(0, 2)
+        navigationPadding.PaddingTop = UDim.new(0, 0)
+        navigationPadding.PaddingBottom = UDim.new(0, 0)
+        navigationPadding.PaddingLeft = UDim.new(0, 0)
+        navigationPadding.PaddingRight = UDim.new(0, 0)
+
+        body.Position = UDim2.fromOffset(176, 0)
+        body.Size = UDim2.new(1, -176, 1, 0)
+
+        content.Position = UDim2.fromOffset(14, 14)
+        content.Size = UDim2.new(1, -28, 1, -28)
+
+        restyleSidebarTabs()
+    end
+
     local window = {
         Version = Library.Version,
         Screen = screen,
@@ -6833,6 +6919,10 @@ function Library:CreateWindow(config)
     end
     self.Window = window
     self.Options, self.Toggles = Options, Toggles
+    if config.Layout == "Sidebar" then
+        applySidebarLayout()
+    end
+
     return window
 end
 

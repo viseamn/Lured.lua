@@ -7,7 +7,7 @@ local SaveManager = loadstring(game:HttpGet(repo .. "SaveManager.lua"))()
 local Window = Library:CreateWindow({
     Title = "Lured.lua",
     Size = Vector2.new(640, 460),
-    Layout = "Bottom bar", -- "Bottom bar", "Top bar", "Left bar" or "Right bar"
+    Layout = "Sidebar", -- "Sidebar", "Bottom bar", "Top bar", "Left bar" or "Right bar"
     MenuKey = Enum.KeyCode.RightShift,
     -- ToggleButton = true, -- floating show/hide button; on by default on touch devices
 })
