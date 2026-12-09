@@ -8,6 +8,7 @@ local Window = Library:CreateWindow({
     Title = "Lured.lua",
     Size = Vector2.new(640, 460),
     Layout = "Sidebar", -- the only layout
+    -- Logo = 95943456246483, -- Roblox asset id; false hides it, nil keeps the default
     MenuKey = Enum.KeyCode.RightShift,
     -- ToggleButton = true, -- floating show/hide button; on by default on touch devices
 })

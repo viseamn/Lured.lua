@@ -4925,7 +4925,11 @@ function Library:CreateWindow(config)
                 setGroupTransparency(tab.Page, active and 1 or 0)
                 tab.Page.Position = UDim2.fromOffset(0, active and 6 or 0)
             end
-            motion(tab.Button, { BackgroundTransparency = active and 0.45 or 1 }, 0.22)
+            if sidebarMode then
+                tab.Button.BackgroundTransparency = 1
+            else
+                motion(tab.Button, { BackgroundTransparency = active and 0.45 or 1 }, 0.22)
+            end
             motion(tab.Scale, { Scale = 1 }, 0.22)
             motion(tab.Stroke, { Transparency = active and not strip and 0.86 or 1 }, 0.22)
             tab.Glow.Target = active and not strip and 0.2 or 0
@@ -6558,6 +6562,13 @@ function Library:CreateWindow(config)
         applyKeybindList,
         function(value) return type(value) == "boolean" end
     )
+    local title = label(header, config.Title or "Lured.lua", 13)
+    setUIFont(title, true)
+    title.Position = UDim2.fromOffset(54, 0)
+    title.Size = UDim2.new(0, 118, 1, 0)
+    title.TextTruncate = Enum.TextTruncate.AtEnd
+    title.Visible = false
+
     restyleSidebarTabs = function()
         for _, tab in ipairs(tabs) do
             local active = tab == activeTab
@@ -6599,6 +6610,19 @@ function Library:CreateWindow(config)
         logo.AnchorPoint = Vector2.new(0, 0.5)
         logo.Position = UDim2.new(0, 14, 0.5, 0)
         logo.Size = UDim2.fromOffset(18, 18)
+
+        local logoAsset = config.Logo
+        if logoAsset ~= nil then
+            logoAsset = tostring(logoAsset)
+            if not logoAsset:match("^rbxassetid://") then
+                logoAsset = "rbxassetid://" .. logoAsset:gsub("^rbxassetid://", "")
+            end
+            logo.Image = logoAsset
+        end
+        if config.Logo == false then
+            logo.Visible = false
+            title.Position = UDim2.fromOffset(16, 0)
+        end
 
         if title then
             title.Visible = true
@@ -6654,13 +6678,6 @@ function Library:CreateWindow(config)
         setWindowSize(config.Size)
     end
     if config.NotificationPosition then setNotificationPosition(config.NotificationPosition) end
-    local title = label(header, config.Title or "Lured.lua", 13)
-    setUIFont(title, true)
-    title.Position = UDim2.fromOffset(54, 0)
-    title.Size = UDim2.new(0, 118, 1, 0)
-    title.TextTruncate = Enum.TextTruncate.AtEnd
-    title.Visible = false
-
     local window = {
         Version = Library.Version,
         Screen = screen,
