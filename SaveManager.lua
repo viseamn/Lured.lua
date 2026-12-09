@@ -1,7 +1,7 @@
 local HttpService = game:GetService("HttpService")
 
 local function newManager()
-    local SaveManager = { Version = "1.0.3", Folder = "Lured.lua", Ignore = {} }
+    local SaveManager = { Version = "1.0.3", Folder = "Lured", Ignore = {} }
     local window, context
     local controlRegistry, ThemeManager
     local lastWritten, autoSaveThread, loading = nil, nil, false

@@ -123,8 +123,8 @@ end)
 --// Settings tab: themes and configs \\--
 ThemeManager:SetLibrary(Library)
 SaveManager:SetLibrary(Library)
-ThemeManager:SetFolder("Lured.lua")
-SaveManager:SetFolder("Lured.lua")
+ThemeManager:SetFolder("Lured")
+SaveManager:SetFolder("Lured")
 
 SaveManager:BuildConfigSection(Tabs.Settings)
 ThemeManager:ApplyToTab(Tabs.Settings)

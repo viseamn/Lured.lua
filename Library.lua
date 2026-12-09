@@ -6555,21 +6555,6 @@ function Library:CreateWindow(config)
         applyKeybindList,
         function(value) return type(value) == "boolean" end
     )
-    applyStyle(config.Layout or "Bottom bar")
-    applySearchStyle(config.SearchStyle or "Bar")
-    applyAutoHide(config.AutoHide == true)
-    if config.Size then
-        assert(typeof(config.Size) == "Vector2", "Window Size expects Vector2")
-        setWindowSize(config.Size)
-    end
-    if config.NotificationPosition then setNotificationPosition(config.NotificationPosition) end
-    local title = label(header, config.Title or "Lured.lua", 13)
-    setUIFont(title, true)
-    title.Position = UDim2.fromOffset(54, 0)
-    title.Size = UDim2.new(0, 118, 1, 0)
-    title.TextTruncate = Enum.TextTruncate.AtEnd
-    title.Visible = false
-
     restyleSidebarTabs = function()
         for _, tab in ipairs(tabs) do
             local active = tab == activeTab
@@ -6608,9 +6593,11 @@ function Library:CreateWindow(config)
         logo.Position = UDim2.new(0, 14, 0.5, 0)
         logo.Size = UDim2.fromOffset(18, 18)
 
-        title.Visible = true
-        title.Position = UDim2.fromOffset(40, 0)
-        title.Size = UDim2.new(0, 122, 1, 0)
+        if title then
+            title.Visible = true
+            title.Position = UDim2.fromOffset(40, 0)
+            title.Size = UDim2.new(0, 122, 1, 0)
+        end
 
         sidebar.Parent = root
         sidebar.Position = UDim2.fromOffset(0, 54)
@@ -6646,6 +6633,21 @@ function Library:CreateWindow(config)
 
         restyleSidebarTabs()
     end
+
+    applyStyle(config.Layout or "Bottom bar")
+    applySearchStyle(config.SearchStyle or "Bar")
+    applyAutoHide(config.AutoHide == true)
+    if config.Size then
+        assert(typeof(config.Size) == "Vector2", "Window Size expects Vector2")
+        setWindowSize(config.Size)
+    end
+    if config.NotificationPosition then setNotificationPosition(config.NotificationPosition) end
+    local title = label(header, config.Title or "Lured.lua", 13)
+    setUIFont(title, true)
+    title.Position = UDim2.fromOffset(54, 0)
+    title.Size = UDim2.new(0, 118, 1, 0)
+    title.TextTruncate = Enum.TextTruncate.AtEnd
+    title.Visible = false
 
     local window = {
         Version = Library.Version,
