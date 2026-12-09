@@ -74,8 +74,8 @@ Library._Storage = {
     Delete = deleteJSON,
 }
 
-local layoutEdges = { ["Bottom bar"] = "Bottom", ["Top bar"] = "Top", ["Left bar"] = "Left", ["Right bar"] = "Right", ["Sidebar"] = "Left" }
-local layoutStyles = { "Sidebar", "Bottom bar", "Top bar", "Left bar", "Right bar" }
+local layoutEdges = { ["Sidebar"] = "Left" }
+local layoutStyles = { "Sidebar" }
 local dpiScales = { "50%", "75%", "100%", "125%", "150%", "175%", "200%" }
 
 local keyCodes = {}
@@ -328,8 +328,8 @@ function Library:CreateWindow(config)
     assert(config.CanvasGroups == nil or type(config.CanvasGroups) == "boolean", "CanvasGroups expects a boolean")
     assert(config.UnlockMouse == nil or type(config.UnlockMouse) == "boolean", "UnlockMouse expects a boolean")
     assert(
-        config.Layout == nil or layoutEdges[config.Layout],
-        "Layout must be Bottom bar, Top bar, Left bar or Right bar"
+        config.Layout == nil or config.Layout == "Sidebar",
+        "Only the Sidebar layout is available"
     )
     assert(
         config.SearchStyle == nil or config.SearchStyle == "Bar" or config.SearchStyle == "Header",
@@ -647,12 +647,12 @@ function Library:CreateWindow(config)
     root.Parent = viewport
     glassSurface(root, 0.12)
 
-    local layoutStyle = "Bottom bar"
-    local sidebarMode = false
+    local layoutStyle = "Sidebar"
+    local sidebarMode = true
     local restyleSidebarTabs = function() end
     local applySidebarLayout
     local searchStyle = "Bar"
-    local dockEdge = "Bottom"
+    local dockEdge = "Left"
     local searchFieldWidth = 200
     local uiShown = true
     local menuHeld = false
@@ -5870,6 +5870,11 @@ function Library:CreateWindow(config)
         return 14
     end
     local function renderDock()
+        if sidebarMode then
+            dockHost.Visible = false
+            dockReveal.Visible = false
+            return
+        end
         local progress = math.clamp(dockProgress, 0, 1)
         local hiddenDepth = 12 + (dockEdge == "Top" and 52 or 64) * dockFitScale + dockScreenGap()
         placeAtEdge(dockHost, (dockRestInward() + hiddenDepth) * dockProgress - hiddenDepth)
@@ -5975,11 +5980,8 @@ function Library:CreateWindow(config)
         if dockEdge == "Top" then refreshDockLayout() end
     end)
     local function setLayoutStyle(value)
-        assert(layoutEdges[value], "Layout must be Sidebar, Bottom bar, Top bar, Left bar or Right bar")
-        if value == "Sidebar" then
-            applySidebarLayout()
-            return
-        end
+        assert(value == nil or value == "Sidebar", "Only the Sidebar layout is available")
+        applySidebarLayout()
         layoutStyle, dockEdge = value, layoutEdges[value]
         expanded = false
         finishUIVisibility()
@@ -6501,7 +6503,7 @@ function Library:CreateWindow(config)
         end
     )
     local function applyStyle(value)
-        setLayoutStyle(layoutEdges[value] and value or "Bottom bar")
+        setLayoutStyle("Sidebar")
         if layoutControl and layoutControl.Value ~= layoutStyle then layoutControl:Set(layoutStyle, true) end
     end
     local function applySearchStyle(value)
@@ -6634,7 +6636,7 @@ function Library:CreateWindow(config)
         restyleSidebarTabs()
     end
 
-    applyStyle(config.Layout or "Bottom bar")
+    applyStyle("Sidebar")
     applySearchStyle(config.SearchStyle or "Bar")
     applyAutoHide(config.AutoHide == true)
     if config.Size then
@@ -6800,7 +6802,7 @@ function Library:CreateWindow(config)
         button.Visible = visible == true
     end
     function window:SetStyle(value)
-        assert(layoutEdges[value], "Layout must be Bottom bar, Top bar, Left bar or Right bar")
+        assert(value == nil or value == "Sidebar", "Only the Sidebar layout is available")
         applyStyle(value)
     end
     function window:GetStyle() return layoutStyle end
@@ -6921,9 +6923,7 @@ function Library:CreateWindow(config)
     end
     self.Window = window
     self.Options, self.Toggles = Options, Toggles
-    if config.Layout == "Sidebar" then
-        applySidebarLayout()
-    end
+    applySidebarLayout()
 
     return window
 end
