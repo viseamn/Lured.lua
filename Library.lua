@@ -5071,6 +5071,7 @@ function Library:CreateWindow(config)
             end
         end)
         table.insert(tabs, tab)
+        if sidebarMode then restyleSidebarTabs() end
         pcall(function()
             GuiService:AddSelectionParent("LuredTab_" .. tab.Name, tab.Page)
         end)
@@ -6582,7 +6583,11 @@ function Library:CreateWindow(config)
 
         dockHost.Visible = false
         dockHost.Active = false
-        if dockReveal then dockReveal.Visible = false end
+        dockHost.Parent = nil
+        if dockReveal then
+            dockReveal.Visible = false
+            dockReveal.Parent = nil
+        end
         if dockSearch then dockSearch.Visible = false end
 
         header.Parent = root
@@ -6599,6 +6604,9 @@ function Library:CreateWindow(config)
             title.Visible = true
             title.Position = UDim2.fromOffset(40, 0)
             title.Size = UDim2.new(0, 122, 1, 0)
+            title.ZIndex = 6
+            title.TextColor3 = Theme.Text
+            title.TextTransparency = 0
         end
 
         sidebar.Parent = root
@@ -6611,6 +6619,8 @@ function Library:CreateWindow(config)
         searchField.Parent = sidebar
         searchField.Position = UDim2.fromOffset(12, 2)
         searchField.Size = UDim2.fromOffset(152, 24)
+        searchField.Visible = true
+        searchField.ZIndex = 3
 
         globalSearch.Position = UDim2.fromOffset(34, 0)
         globalSearch.Size = UDim2.new(1, -40, 1, 0)
